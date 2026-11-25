@@ -163,6 +163,15 @@ public class TopicRecord extends CommentContainer {
 
     public AddressListEntry getModUser() {
         String userId = getScalar("modifiedby");
+        if (userId == null || userId.length() == 0) {
+            // we don't know who modified it, so use the owner as the modifier
+            userId = getOwner();
+        }
+        if (userId == null || userId.length() == 0) {
+            throw CommonException.newBasic(
+                    "TopicRecord %s has no modifiedby or owner set", 
+                    getId());
+        }
         return AddressListEntry.findOrCreate(userId);
     }
 
@@ -696,7 +705,10 @@ public class TopicRecord extends CommentContainer {
     public JSONObject getJSON(NGWorkspace ngw) {
         JSONObject thisNote = getLinkableJSON();
         thisNote.put("modTime", getLastEdited());
-        thisNote.put("modUser", getModUser().getJSON());
+        AddressListEntry creator = getModUser();
+        if (creator != null) {
+            thisNote.put("modUser", creator.getJSON());
+        }
         thisNote.put("deleted", isDeleted());
         thisNote.put("draft", isDraftNote());
         extractAttributeString(thisNote, "discussionPhase");

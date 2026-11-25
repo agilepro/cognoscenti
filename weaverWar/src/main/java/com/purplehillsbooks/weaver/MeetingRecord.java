@@ -10,6 +10,11 @@ import com.purplehillsbooks.weaver.mail.ScheduledNotification;
 import java.io.File;
 import java.io.Writer;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
+import java.time.LocalDateTime;
+import java.time.Period;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Collections;
@@ -86,6 +91,19 @@ public class MeetingRecord extends DOMFace {
 
     public long getStartTime() {
         return getAttributeLong("startTime");
+    }
+
+    public long getSubsequentTime(String periodStr, String zoneId) {
+        if (null == periodStr) {
+            periodStr = "P7d";
+        }
+        TimeZone timeZone = TimeZone.getTimeZone(zoneId);
+        ZoneId zoneIdToUse = timeZone.toZoneId();
+        ZonedDateTime localDate = ZonedDateTime.ofInstant(
+                Instant.ofEpochMilli(getStartTime()), zoneIdToUse);
+        Period period = Period.parse(periodStr);
+        ZonedDateTime nextMeeting = localDate.plus(period);
+        return nextMeeting.toInstant().toEpochMilli();
     }
 
     private void setStartTime(long newVal) throws Exception {

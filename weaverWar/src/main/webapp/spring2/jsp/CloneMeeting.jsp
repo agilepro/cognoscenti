@@ -5,7 +5,7 @@
 %><%
 
     String go = ar.getCompleteURL();
-    ar.assertLoggedIn("Must be logged in to see anything about a user");
+    ar.assertLoggedIn("Must be logged in to clone a meeting");
 
     String pageId      = ar.reqParam("pageId");
     String siteId      = ar.reqParam("siteId");
@@ -32,8 +32,9 @@
     else {
         MeetingRecord oneRef   = ngw.findMeeting(meetId);
         meetingInfo = oneRef.getFullJSON(ar, ngw, true);
-        //make it for 7 days later
-        proposedStartTime =  meetingInfo.getLong("startTime") + 7L*24L*3600000;
+        //make it for 7 days later in user's time zone.
+        proposedStartTime =  oneRef.getSubsequentTime("P7d", 
+                ar.getUserProfile().getTimeZone());
     }
     //meetingInfo.put("id","~new~");
 
